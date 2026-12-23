@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- Skin My Skin: one file, no build step. Double-click to open.
+     Free deploy: rename to index.html, then drag its folder onto app.netlify.com/drop,
+     or push it to a GitHub repo and enable Settings > Pages for the main branch. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skin My Skin: sensitive skin ingredient checker</title>
+<meta name="claude:search" content="Skin My Skin is a sensitive skin ingredient checker. Paste a skincare ingredient list and list what you react to, to see matches and risk labels. It also has a component library page, in a flat stamped-paper style.">
+<meta name="description" content="Check skincare ingredient lists against your sensitivities.">
+<meta property="og:title" content="Skin My Skin">
+<meta property="og:description" content="Check skincare ingredient lists against your sensitivities.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Special+Elite&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#000;--soft:#555;--tile:#eef0f2;--pink:#d25ab4;--pinktext:#a8328a;--rule:#b8b8ba;
+--body:"IBM Plex Sans",system-ui,sans-serif;--script:Yellowtail,cursive;--type:"Special Elite",Courier,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--ink:#fff;--soft:#bbb;--tile:#1c1d20;--pinktext:#f08ad6;--rule:#55565a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#bbb;--tile:#1c1d20;--pinktext:#f08ad6;--rule:#55565a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--body)}
+.bar{background:var(--ink);color:var(--bg);text-align:center;padding:8px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px;gap:8px}
+a{color:inherit}
+.brand{font:28px var(--script)}
+main{max-width:960px;margin:auto}
+section{padding:32px 16px;border-top:1px solid var(--rule)}
+h1,h2{font:400 22px var(--type);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sw{width:100px;font-size:13px}.sw i{display:block;height:64px;border:1px solid var(--rule)}
+button{font:inherit;min-height:44px;padding:8px 20px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg)}
+button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+label{display:block;margin:12px 0 4px}
+input,select,textarea{font:inherit;width:100%;max-width:420px;padding:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+.risk{display:inline-flex;gap:8px;align-items:center;border:2px dashed var(--pinktext);color:var(--pinktext);padding:4px 12px;font-family:var(--type)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin:0 -16px}
+@media(min-width:768px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{text-decoration:none}
+.card div{aspect-ratio:3/4;background:var(--tile);display:grid;place-items:center;font:30px var(--script);color:var(--pinktext)}
+.card p{margin:0;padding:12px 16px 32px}
+.card:hover div,.card:focus-visible div{filter:brightness(.93)}.card:hover b,.card:focus-visible b{text-decoration:underline}
+.paper{background:repeating-linear-gradient(var(--bg) 0 31px,var(--rule) 31px 32px);padding:0 12px 32px;line-height:32px}
+.meter{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;margin:8px 0;max-width:520px}.meter i{background:var(--pink)}
+</style>
+</head>
+<body>
+<div class="bar">Informational only, not medical advice</div>
+<header><a href="#library">Library</a><a class="brand" href="#home" style="text-decoration:none">Skin My Skin</a><button id="cta">Check a product</button></header>
+<main>
+<div id="p-home">
+<section><h1>Will this product bother your skin?</h1>
+<label for="mine">Ingredients you react to (commas between)</label><input id="mine" placeholder="Retinol, fragrance">
+<label for="paste">New product’s ingredient list</label><textarea id="paste" rows="4" placeholder="Water, Glycerin, Retinol"></textarea>
+<div class="row"><button class="primary" id="go">Analyze</button></div>
+<div id="result" role="status"></div></section>
+<section><h2>Anti-aging is not always needed</h2><p>Many products add anti-aging ingredients you may not need, and several of the more effective ones can irritate. If your skin reacts easily, a simpler formula may suit you better.</p></section>
+<section><h2>How it works</h2><ol><li>List what you react to.</li><li>Paste a product’s ingredients.</li><li>Read the matches and why they matter.</li></ol></section>
+<section><h2>Ingredients to know</h2><div class="grid" id="cards"></div><p>Placeholder information, pending clinical expert review.</p></section>
+<section><h2>Sensitive skin stories</h2><div class="paper">No stories yet. Submissions open with the Stories page.</div></section>
+<section><h2>How risk is shown</h2><p>Ingredients are labeled soothing, low, moderate or high. The scoring formula is not final. This is not medical advice.</p></section>
+</div>
+<div id="p-library" hidden><section><nav aria-label="Breadcrumb"><a href="#home">Home</a> / Ingredient Library</nav>
+<h1>Ingredient Library</h1><p>Placeholder information, pending clinical expert review.</p>
+<label for="f-category">Category</label><select id="f-category"></select>
+<label for="f-risk">Risk</label><select id="f-risk"></select>
+<label for="f-concerns">Concern</label><select id="f-concerns"></select>
+<div class="row" style="margin-top:12px"><button id="reset">Clear filters</button><span id="count" role="status"></span></div></section>
+<section><div class="grid" id="lib"></div></section></div>
+<div id="p-detail" hidden></div>
+<div id="p-soon" hidden><section><h1>Not built yet</h1><p><a href="#home">Back to Home</a></p></section></div>
+<div id="p-404" hidden><section><h1>Page not found</h1><p><a href="#home">Back to Home</a></p></section></div>
+<div id="p-components" hidden>
+<section><nav aria-label="Breadcrumb"><a href="#home">Home</a> / Components</nav>
+<h1>Design tokens and components</h1>
+<div class="row" id="swatches"></div>
+<p style="font:36px var(--script);color:var(--pinktext);margin:16px 0 0">Script for short accents</p>
+<p style="font-family:var(--type);margin:0">Typewriter for headings and stamps</p>
+<p style="margin:0">IBM Plex Sans for body text and ingredient lists</p></section>
+
+<section><h2>Buttons and fields</h2>
+<div class="row"><button class="primary">Analyze</button><button>Save to profile</button><button>Share result</button><button>Print</button><button>Patch-test reminder</button></div>
+<label for="list">Product ingredient list</label><textarea id="list" rows="3" placeholder="Water, Glycerin, Retinol"></textarea>
+<label for="skin">Skin type test: a few hours after washing, your skin feels</label>
+<select id="skin"><option>Tight or flaky (dry)</option><option>Shiny all over (oily)</option><option>Shiny T-zone, dry cheeks (combination)</option></select>
+<label for="prod">My product name</label><input id="prod" placeholder="Daily moisturizer"></section>
+
+<section><h2>Risk labels</h2>
+<div class="row" id="risks"></div></section>
+
+<section><h2>Ingredient cards</h2>
+<div class="grid">
+<a class="card" href="#top"><div>Gly</div><p><b>GLYCERIN</b><br>Low risk</p></a>
+<a class="card" href="#top"><div>Cal</div><p><b>CALENDULA</b><br>Soothing</p></a>
+<a class="card" href="#top"><div>Nia</div><p><b>NIACINAMIDE</b><br>Low risk</p></a>
+<a class="card" href="#top"><div>Ret</div><p><b>RETINOL</b><br>High risk</p></a>
+</div><p>Risk levels are placeholders pending clinical expert review.</p></section>
+
+<section><h2>Most-used ingredients</h2><p>Example data: number of your 5 products containing each.</p>
+<div class="meter"><span>Glycerin</span><i style="width:80%"></i><span>4 of 5</span></div>
+<div class="meter"><span>Niacinamide</span><i style="width:60%"></i><span>3 of 5</span></div>
+<div class="meter"><span>Retinol</span><i style="width:20%"></i><span>1 of 5</span></div></section>
+
+<section><h2>Irritation log</h2>
+<label for="start">Red spots started</label><input type="datetime-local" id="start">
+<label for="end">Red spots faded (leave empty if still there)</label><input type="datetime-local" id="end">
+<p id="dur" role="status">Enter a start time to see how long they lasted.</p>
+<button id="save">Save entry</button><ul id="log"></ul>
+<p>See a dermatologist for swelling, blistering, or redness that doesn’t settle.</p></section>
+
+<section><h2>Loading, empty and error states</h2>
+<div class="paper"><div role="status">Loading: checking your list…</div><div>Empty: no products yet. Add your first one.</div><div>Error: no ingredients found. Paste them separated by commas.</div></div></section>
+
+<section id="cookie"><h2>Cookie banner</h2><p>This site saves your entries in this browser only.</p><button onclick="document.getElementById('cookie').hidden=true">Got it</button></section>
+</div>
+</main>
+<footer><section>Skin My Skin. Informational only, not medical advice.</section></footer>
+<script type="application/json" id="intros">
+{"Glycerin":"A humectant that draws water into the skin.",
+"Calendula":"A marigold extract used to soothe, hydrate and reduce redness, and to aid minor wound healing.",
+"Niacinamide":"Used to strengthen the barrier, regulate oil, even tone and calm redness.",
+"Retinol":"Boosts cell turnover and collagen. It can be present in products that do not advertise anti-aging.",
+"PDRN":"DNA fragments used for repair and recovery. Often injected in clinics, so how deeply a cream penetrates matters. It has less research than other actives.",
+"Exosomes":"Signaling vesicles that may support collagen and the barrier. Professional use is often by injection or microneedling. Research on topical plant or synthetic versions is limited, and poorly made products are the main risk.",
+"Peptides":"Short amino acid chains that signal skin to make collagen and elastin.",
+"Hyaluronic Acid":"Holds water, plumps skin and softens fine lines.",
+"Resveratrol":"An antioxidant used against pollution and UV stress, to calm redness and brighten.",
+"Ceramides":"Lipids the skin makes naturally that hold the barrier together and limit water loss. Moisturizers with ceramides are used for dry, sensitive or barrier-damaged skin.",
+"Azelaic Acid":"A mild exfoliating acid used for acne, redness and rosacea. Stinging, burning, dryness and peeling are common, especially on a damaged barrier, so start slowly and patch test.",
+"Squalane":"A lightweight, non-comedogenic oil that softens skin and limits water loss. It is very well tolerated, and allergic reactions are rare."}
+</script>
+<script type="application/json" id="data">
+[{"name":"Glycerin","aliases":["glycerol"],"category":"Humectant","origin":"Plant, animal or synthetic","risk":"low","concerns":["Dryness"],"why":"Allergic reactions are rare.","functions":["Draws water into skin"]},
+{"name":"Calendula","aliases":["marigold","calendula officinalis flower extract"],"category":"Botanical","origin":"Marigold","risk":"soothing","concerns":["Redness","Dryness"],"why":"Patch test if you react to ragweed or daisies.","functions":["Soothes and hydrates"]},
+{"name":"Niacinamide","aliases":[],"category":"Vitamin","origin":"TODO","risk":"low","concerns":["Redness","Oiliness","Uneven tone"],"why":"Used to support the skin barrier.","functions":["Regulates oil","Evens tone"]},
+{"name":"Retinol","aliases":[],"category":"Retinoid","origin":"TODO","risk":"high","concerns":["Wrinkles","Acne","Uneven tone"],"why":"Can cause dryness and weaken the barrier.","functions":["Speeds cell turnover"],"safeUseSteps":["Start at 0.1 to 0.3%","Use 1 to 2 nights a week","Wear sunscreen daily"]},
+{"name":"PDRN","aliases":["polydeoxyribonucleotide"],"category":"Regenerative","origin":"DNA fragments","risk":"moderate","concerns":["Wrinkles","Barrier"],"why":"Less researched; penetration matters.","functions":["Supports repair and hydration"]},
+{"name":"Exosomes","aliases":[],"category":"Regenerative","origin":"Various sources","risk":"moderate","concerns":["Wrinkles","Barrier"],"why":"Manufacturing quality and consistency vary.","functions":["May support the barrier"]},
+{"name":"Peptides","aliases":["peptide"],"category":"Peptide","origin":"Amino acid chains","risk":"low","concerns":["Wrinkles","Barrier"],"why":"Often used as a gentler option than retinol.","functions":["Signals collagen production"]},
+{"name":"Hyaluronic Acid","aliases":["sodium hyaluronate"],"category":"Humectant","origin":"TODO","risk":"low","concerns":["Dryness"],"why":"Serious allergic reactions are rare.","functions":["Holds water"]},
+{"name":"Resveratrol","aliases":[],"category":"Antioxidant","origin":"TODO","risk":"low","concerns":["Redness","Uneven tone"],"why":"Collagen claims need review.","functions":["Antioxidant"]},
+{"name":"Ceramides","aliases":["ceramide np"],"category":"Lipid","origin":"TODO","risk":"soothing","concerns":["Barrier","Dryness"],"why":"Usually well tolerated; reactions more often come from other ingredients in the formula.","functions":["Supports the barrier","Reduces water loss"]},
+{"name":"Azelaic Acid","aliases":[],"category":"Acid","origin":"TODO","risk":"moderate","concerns":["Acne","Redness"],"why":"Stinging, burning and dryness are common, especially on a damaged barrier.","functions":["Calms redness","Helps acne"]},
+{"name":"Squalane","aliases":[],"category":"Lipid","origin":"TODO","risk":"low","concerns":["Dryness"],"why":"Very low irritation potential; patch test if your skin is very reactive.","functions":["Softens skin","Limits water loss"]}]
+</script>
+<script>
+// Storage for profile, shelf and patch-test log. A real API or n8n webhook replaces get/set later.
+const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const $=id=>document.getElementById(id);
+// Schema defaults for fields still waiting on expert review.
+const items=JSON.parse($('data').textContent).map(i=>({phRange:'TODO',deliveryForms:[{type:'TODO',penetration:'TODO',irritationModifier:'TODO',note:''}],irritationReasons:[i.why],safeUseSteps:['Patch test first'],references:['[TODO: Insert peer-reviewed reference]'],...i}));
+const slug=i=>i.name.toLowerCase().replaceAll(' ','-');
+const intros=JSON.parse($('intros').textContent);
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function detail(i){
+  $('p-detail').innerHTML=`<section><nav aria-label="Breadcrumb"><a href="#home">Home</a> / <a href="#library">Ingredient Library</a> / ${i.name}</nav>
+  <h1>${i.name}</h1><span class="risk">${icon[i.risk]}</span><p>${intros[i.name]}</p><p>Placeholder information, pending clinical expert review.</p></section>
+  <section><h2>Functions</h2>${ul(i.functions)}</section>
+  <section><h2>Irritation notes</h2>${ul(i.irritationReasons)}</section>
+  <section><h2>Delivery forms</h2>${ul(i.deliveryForms.map(d=>`Form: ${d.type}. Penetration: ${d.penetration}. Effect on irritation: ${d.irritationModifier}. ${d.note}`))}<p>pH range: ${i.phRange}</p></section>
+  <section><h2>Safe use steps</h2><ol>${i.safeUseSteps.map(x=>`<li>${x}</li>`).join('')}</ol></section>
+  <section><h2>References</h2>${ul(i.references)}</section>`;
+}
+const shapes={soothing:['<path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>','Star'],low:['<circle cx="8" cy="8" r="6"/>','Circle'],moderate:['<path d="M8 2l7 12H1z"/>','Triangle'],high:['<path d="M2 2h12v12H2z"/>','Square']};
+const icon=Object.fromEntries(Object.entries(shapes).map(([k,[d,n]])=>[k,`<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="${n} icon">${d}</svg> ${k[0].toUpperCase()+k.slice(1)}`]));
+$('risks').innerHTML=Object.values(icon).map(i=>`<span class="risk">${i}</span>`).join('');
+$('cards').innerHTML=items.slice(0,4).map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div>${i.name.slice(0,3)}</div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}</p></a>`).join('');
+const split=t=>t.split(/[,\n;]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+$('mine').value=store.get('sms-sensitive');
+$('mine').oninput=e=>store.set('sms-sensitive',e.target.value);
+// Matching. An n8n webhook call can replace this block.
+$('go').onclick=()=>{
+  const list=split($('paste').value),mine=split($('mine').value),out=$('result');
+  out.textContent='';
+  const add=t=>{const p=document.createElement('p');p.textContent=t;out.append(p)};
+  if(!list.length){add('Paste an ingredient list first.');return}
+  let found=0;
+  list.forEach(n=>{
+    const info=items.find(i=>[i.name.toLowerCase(),...i.aliases].includes(n));
+    const names=info?[info.name.toLowerCase(),...info.aliases]:[n];
+    const yours=mine.some(m=>names.includes(m));
+    if(yours||info){found++;add(`${n}: ${yours?'on your sensitivity list. ':''}${info?'Rating: '+info.risk+'. '+info.why:''}`)}
+  });
+  if(!found)add('No matches in this preview. That does not mean the product is safe for you.');
+};
+const keys=['category','risk','concerns'];
+keys.forEach(k=>{const s=$('f-'+k);s.add(new Option('All',''));[...new Set(items.flatMap(i=>i[k]))].sort().forEach(v=>s.add(new Option(v,v)));s.onchange=filter});
+function filter(){
+  const found=items.filter(i=>keys.every(k=>{const v=$('f-'+k).value;return !v||[i[k]].flat().includes(v)}));
+  $('lib').innerHTML=found.map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div>${i.name.slice(0,3)}</div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}<br>${i.category}<br>${i.concerns.join(', ')}<br>${i.why}</p></a>`).join('');
+  $('count').textContent=found.length?`${found.length} of ${items.length} ingredients`:'No matches. Clear a filter to see more.';
+}
+$('reset').onclick=()=>{keys.forEach(k=>$('f-'+k).value='');filter()};
+filter();
+function route(){
+  const h=location.hash.slice(1)||'home';
+  const item=items.find(i=>h==='ingredient-'+slug(i));
+  if(item)detail(item);
+  const page=item?'detail':['home','components','library'].includes(h)?h:['checker','profile','routine','stories','about'].includes(h)?'soon':'404';
+  ['home','components','library','detail','soon','404'].forEach(p=>$('p-'+p).hidden=p!==page);
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+$('cta').onclick=()=>{location.hash='home';route();$('paste').focus()};
+['bg','ink','tile','pink','pinktext','soft','rule'].forEach(n=>{
+  const s=document.createElement('div');s.className='sw';
+  const v=getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+  s.innerHTML=`<i style="background:var(--${n})"></i>${n}<br>${v}`;
+  document.getElementById('swatches').append(s);
+});
+const start=document.getElementById('start'),end=document.getElementById('end');
+function duration(){
+  const out=document.getElementById('dur');
+  if(!start.value){out.textContent='Enter a start time to see how long they lasted.';return}
+  const mins=Math.round(((end.value?new Date(end.value):new Date())-new Date(start.value))/60000);
+  if(mins<0){out.textContent='Check the times: the start must come before the end.';return}
+  out.textContent=(end.value?'Lasted ':'Still there after ')+`${Math.floor(mins/1440)} d ${Math.floor(mins%1440/60)} h ${mins%60} min`;
+}
+start.oninput=end.oninput=duration;
+let log=[];try{log=JSON.parse(store.get('sms-log'))||[]}catch{}
+const showLog=()=>{$('log').textContent='';log.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('log').append(li)})};
+showLog();
+$('save').onclick=()=>{
+  if(!start.value||(end.value&&end.value<start.value)){duration();return}
+  log.unshift(start.value.replace('T',' ')+(end.value?' to '+end.value.replace('T',' '):', still there'));
+  store.set('sms-log',JSON.stringify(log));showLog();
+};
+</script>
+</body>
+</html>
