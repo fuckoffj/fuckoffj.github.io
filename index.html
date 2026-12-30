@@ -157,7 +157,7 @@ const $=id=>document.getElementById(id);
 // Schema defaults for fields still waiting on expert review.
 const items=JSON.parse($('data').textContent).map(i=>({phRange:'TODO',deliveryForms:[{type:'TODO',penetration:'TODO',irritationModifier:'TODO',note:''}],irritationReasons:[i.why],safeUseSteps:['Patch test first'],references:['[TODO: Insert peer-reviewed reference]'],...i}));
 const slug=i=>i.name.toLowerCase().replaceAll(' ','-');
-const img=i=>`images/${slug(i)}.jpg`;
+const img=i=>`images/${slug(i)}.png`;
 const intros=JSON.parse($('intros').textContent);
 const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function detail(i){
