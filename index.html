@@ -45,6 +45,10 @@ input,select,textarea{font:inherit;width:100%;max-width:420px;padding:10px;borde
 .card:hover div,.card:focus-visible div{filter:brightness(.93)}.card:hover b,.card:focus-visible b{text-decoration:underline}
 .paper{background:repeating-linear-gradient(var(--bg) 0 31px,var(--rule) 31px 32px);padding:0 12px 32px;line-height:32px}
 .meter{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;margin:8px 0;max-width:520px}.meter i{background:var(--pink)}
+img{max-width:100%;height:auto}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.hero{display:block;width:100%;max-width:360px;margin:0 0 16px}
+
 </style>
 </head>
 <body>
@@ -153,11 +157,12 @@ const $=id=>document.getElementById(id);
 // Schema defaults for fields still waiting on expert review.
 const items=JSON.parse($('data').textContent).map(i=>({phRange:'TODO',deliveryForms:[{type:'TODO',penetration:'TODO',irritationModifier:'TODO',note:''}],irritationReasons:[i.why],safeUseSteps:['Patch test first'],references:['[TODO: Insert peer-reviewed reference]'],...i}));
 const slug=i=>i.name.toLowerCase().replaceAll(' ','-');
+const img=i=>`images/${slug(i)}.jpg`;
 const intros=JSON.parse($('intros').textContent);
 const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function detail(i){
   $('p-detail').innerHTML=`<section><nav aria-label="Breadcrumb"><a href="#home">Home</a> / <a href="#library">Ingredient Library</a> / ${i.name}</nav>
-  <h1>${i.name}</h1><span class="risk">${icon[i.risk]}</span><p>${intros[i.name]}</p><p>Placeholder information, pending clinical expert review.</p></section>
+  <img class="hero" src="${img(i)}" alt="${i.name} illustration" width="1080" height="1920" onerror="this.remove()"><h1>${i.name}</h1><span class="risk">${icon[i.risk]}</span><p>${intros[i.name]}</p><p>Placeholder information, pending clinical expert review.</p></section>
   <section><h2>Functions</h2>${ul(i.functions)}</section>
   <section><h2>Irritation notes</h2>${ul(i.irritationReasons)}</section>
   <section><h2>Delivery forms</h2>${ul(i.deliveryForms.map(d=>`Form: ${d.type}. Penetration: ${d.penetration}. Effect on irritation: ${d.irritationModifier}. ${d.note}`))}<p>pH range: ${i.phRange}</p></section>
@@ -167,7 +172,7 @@ function detail(i){
 const shapes={soothing:['<path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>','Star'],low:['<circle cx="8" cy="8" r="6"/>','Circle'],moderate:['<path d="M8 2l7 12H1z"/>','Triangle'],high:['<path d="M2 2h12v12H2z"/>','Square']};
 const icon=Object.fromEntries(Object.entries(shapes).map(([k,[d,n]])=>[k,`<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="${n} icon">${d}</svg> ${k[0].toUpperCase()+k.slice(1)}`]));
 $('risks').innerHTML=Object.values(icon).map(i=>`<span class="risk">${i}</span>`).join('');
-$('cards').innerHTML=items.slice(0,4).map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div>${i.name.slice(0,3)}</div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}</p></a>`).join('');
+$('cards').innerHTML=items.slice(0,4).map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div><img src="${img(i)}" alt="" loading="lazy" onerror="this.replaceWith('${i.name.slice(0,3)}')"></div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}</p></a>`).join('');
 const split=t=>t.split(/[,\n;]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
 $('mine').value=store.get('sms-sensitive');
 $('mine').oninput=e=>store.set('sms-sensitive',e.target.value);
@@ -190,7 +195,7 @@ const keys=['category','risk','concerns'];
 keys.forEach(k=>{const s=$('f-'+k);s.add(new Option('All',''));[...new Set(items.flatMap(i=>i[k]))].sort().forEach(v=>s.add(new Option(v,v)));s.onchange=filter});
 function filter(){
   const found=items.filter(i=>keys.every(k=>{const v=$('f-'+k).value;return !v||[i[k]].flat().includes(v)}));
-  $('lib').innerHTML=found.map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div>${i.name.slice(0,3)}</div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}<br>${i.category}<br>${i.concerns.join(', ')}<br>${i.why}</p></a>`).join('');
+  $('lib').innerHTML=found.map(i=>`<a class="card" href="#ingredient-${slug(i)}"><div><img src="${img(i)}" alt="" loading="lazy" onerror="this.replaceWith('${i.name.slice(0,3)}')"></div><p><b>${i.name.toUpperCase()}</b><br>${icon[i.risk]}<br>${i.category}<br>${i.concerns.join(', ')}<br>${i.why}</p></a>`).join('');
   $('count').textContent=found.length?`${found.length} of ${items.length} ingredients`:'No matches. Clear a filter to see more.';
 }
 $('reset').onclick=()=>{keys.forEach(k=>$('f-'+k).value='');filter()};
@@ -231,3 +236,4 @@ $('save').onclick=()=>{
 </script>
 </body>
 </html>
+
